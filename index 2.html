@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vergil Redesign v2 · IEOR 4207 Group 5 concept</title>
+<style>
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --ink:#14213D; --muted:#55657E; --line:#D9E0EA; --soft:#EEF3F9;
+  --pri:#1D5FAF; --pri-ink:#FFFFFF; --pri-soft:#E6EFFA;
+  --ok:#1B7344; --ok-bg:#E6F4EC; --warn:#A35400; --warn-bg:#FDF1E1; --bad:#B42318; --bad-bg:#FCEBE9;
+  --cart:#6B3FA0; --cart-bg:#F1EAFA; --note:#F5C518;
+  --r:12px; --shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #F5A623;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* top bars */
+.concept{background:#0F1B33;color:#C9D6EA;font-size:12.5px;padding:6px 24px;align-items:center;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.concept b{color:#fff}
+header.app{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.3px}
+.brand small{font-weight:600;font-size:12px;color:var(--pri);background:var(--pri-soft);padding:3px 8px;border-radius:99px;margin-left:8px;vertical-align:middle}
+nav.tabs{display:flex;gap:4px}
+nav.tabs a{padding:8px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600}
+nav.tabs a[aria-current]{background:var(--pri-soft);color:var(--pri)}
+.hdr-right{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 14px;font-weight:600}
+.pill[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:650;min-height:40px}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.pri:disabled{background:#9DB5D6;border-color:#9DB5D6;cursor:not-allowed}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:13.5px}
+.btn.on{background:var(--cart-bg);border-color:#C9B2E8;color:var(--cart)}
+.link{background:none;border:0;padding:0;color:var(--pri);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+/* banner */
+.banner{margin:16px 24px 0;border-radius:var(--r);padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid}
+.banner.wait{background:#FFF8E6;border-color:#F0D58C}
+.banner.open{background:var(--ok-bg);border-color:#A8D5BA}
+.banner .big{font-weight:800}
+.fresh{margin-left:auto;color:var(--muted);font-size:13.5px;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+/* layout */
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:16px 24px 120px;align-items:start}
+@media (max-width:1100px){main{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
+.search input{border:0;outline:0;flex:1;background:transparent;min-height:42px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 13px;font-weight:600;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.count{color:var(--muted);font-size:14px;margin:4px 2px 10px}
+/* course card */
+.course{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.c-head{display:flex;gap:12px;align-items:flex-start;padding:16px 18px 10px}
+.c-code{font-size:13px;color:var(--muted);font-weight:650}
+.c-title{font-size:19px;font-weight:800;margin:2px 0 0}
+.c-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--soft);color:var(--muted)}
+.tag.reg{background:var(--ok-bg);color:var(--ok)} .tag.wl{background:var(--warn-bg);color:var(--warn)} .tag.cart{background:var(--cart-bg);color:var(--cart)}
+.expand{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);flex:none}
+.expand svg{transition:transform .2s}
+.expand[aria-expanded=true] svg{transform:rotate(180deg)}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 18px;border-radius:10px;border:1px solid var(--line);overflow:hidden}
+@media (max-width:700px){.cells{grid-template-columns:repeat(2,1fr)}}
+.cell{padding:10px 12px;border-right:1px solid var(--line)}
+.cell:last-child{border-right:0}
+.cell .k{font-size:12.5px;color:var(--muted);font-weight:650}
+.cell .v{font-weight:800;display:flex;gap:6px;align-items:center;margin-top:2px}
+.cell .s{font-size:13px;color:var(--muted)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+.ic{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:900;flex:none}
+.ic.ok{background:var(--ok-bg)} .ic.warn{background:var(--warn-bg)} .ic.bad{background:var(--bad-bg)} .ic.star{background:#FFF4D6;color:#9A6B00}
+.c-body{padding:12px 18px 16px}
+.desc{color:var(--muted);margin:2px 0 12px}
+.sec{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:110px 1fr 1fr 170px auto;gap:12px;align-items:center;margin-bottom:10px}
+@media (max-width:900px){.sec{grid-template-columns:1fr 1fr}}
+.sec.conflict{border-color:#F0B77A;background:#FFFBF5}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0}
+.meter i{display:block;height:100%;background:var(--pri)}
+.meter.full i{background:var(--bad)} .meter.few i{background:var(--warn)}
+.sec-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.wlbox{grid-column:1/-1;background:var(--warn-bg);border-radius:8px;padding:10px 12px;font-size:14px}
+.queue{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}
+.queue span{width:10px;height:10px;border-radius:3px;background:#E2B676}
+.queue span.you{background:transparent;border:2px solid var(--warn)}
+.conf{grid-column:1/-1;font-size:14px;color:var(--warn);font-weight:650}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+@media (max-width:900px){.panels{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:14px}
+.panel h4{margin:0 0 8px;font-size:15px}
+.check{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--soft)}
+.check:first-of-type{border-top:0}
+.check .t{font-weight:650}
+.check .s{font-size:13px;color:var(--muted)}
+.next{background:var(--bad-bg);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}
+.next.warnb{background:var(--warn-bg)}
+.planb{background:var(--pri-soft);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:14px}
+.score{font-size:40px;font-weight:900;line-height:1}
+.bars{display:flex;gap:10px;align-items:flex-end;height:70px;margin:10px 0 4px}
+.bars div{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.bars i{display:block;background:#9DBCE3;border-radius:4px 4px 0 0;margin:0 auto 4px;width:70%}
+.bars div:last-child i{background:var(--pri)}
+.dims{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13.5px;margin-top:8px}
+.themes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+/* sidebar */
+aside{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+.box h3{margin:0;font-size:16px}
+.box-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.credits{font-size:13.5px;color:var(--muted)}
+.cmeter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;display:flex;margin:6px 0 2px}
+.cmeter i{display:block;height:100%}
+.cal{display:grid;grid-template-columns:34px repeat(5,1fr);position:relative;font-size:11.5px}
+.cal .dh{text-align:center;font-weight:700;color:var(--muted);padding-bottom:4px}
+.cal .hr{color:var(--muted);height:22px;text-align:right;padding-right:4px;transform:translateY(-6px)}
+.cal .col{position:relative;border-left:1px solid var(--soft)}
+.cal .gl{height:22px;border-top:1px solid var(--soft)}
+.blk{position:absolute;left:3px;right:3px;border-radius:6px;padding:2px 4px;font-weight:700;font-size:11px;line-height:1.2;overflow:hidden}
+.blk.reg{background:#DCEBFA;color:#0E3E78;border:1px solid #A9C8EC}
+.blk.cart{background:var(--cart-bg);color:var(--cart);border:1.5px dashed #A98BD3}
+.blk.wl{background:var(--warn-bg);color:var(--warn);border:1px solid #EBC28F}
+.blk.prev{background:rgba(29,95,175,.08);color:var(--pri);border:2px solid var(--pri)}
+.blk.clash{background:repeating-linear-gradient(45deg,#FDE3C4,#FDE3C4 5px,#FFF3E3 5px,#FFF3E3 10px);color:#7A3E00;border:2px solid #E08A2E}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:flex;gap:5px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.item .row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item .nm{font-weight:750}
+.item .st{font-size:13px;margin-top:4px;display:flex;gap:6px;align-items:flex-start}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+/* compare drawer */
+.drawer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(20,33,61,.12);padding:10px 24px;z-index:20;max-height:46vh;overflow:auto}
+.drawer[hidden]{display:none}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.cmp th,.cmp td{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
+.cmp th{background:var(--soft);font-size:13px;color:var(--muted);width:150px}
+.cmp thead th{background:var(--surface);color:var(--ink);font-size:14px}
+.best{background:#F2F8F4}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(15,27,51,.45);display:grid;place-items:center;z-index:40;padding:20px}
+.scrim[hidden]{display:none}
+.modal{background:var(--surface);border-radius:16px;max-width:620px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 4px;font-size:21px}
+.modal .sub{color:var(--muted);margin:0 0 12px}
+.mrow{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.mrow .h{display:flex;justify-content:space-between;gap:8px;font-weight:750}
+.mrow ul{margin:6px 0 0;padding-left:0;list-style:none;font-size:14px}
+.mrow li{display:flex;gap:8px;padding:2px 0}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.res{display:flex;gap:10px;align-items:flex-start}
+/* toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#14213D;color:#fff;padding:10px 14px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:#9CC7FF;font-weight:800;text-decoration:underline}
+/* design notes */
+.nb{display:none}
+body.notes .nb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--note);color:#14213D;font-weight:900;font-size:13px;box-shadow:0 0 0 3px #fff;flex:none;vertical-align:middle}
+body.notes [data-note]{outline:2px dashed var(--note);outline-offset:3px;border-radius:8px}
+.notes-panel{position:fixed;right:24px;top:110px;width:360px;max-height:70vh;overflow:auto;background:#14213D;color:#E8EEF8;border-radius:14px;padding:16px;z-index:30;box-shadow:0 16px 40px rgba(0,0,0,.3);display:none}
+body.notes .notes-panel{display:block}
+.notes-panel h3{margin:0 0 8px;color:#fff}
+.notes-panel ol{margin:0;padding-left:0;list-style:none}
+.notes-panel li{display:flex;gap:10px;padding:8px 0;border-top:1px solid #2A3B5E;font-size:13.5px}
+.notes-panel li b{color:#fff}
+.notes-panel em{color:#F5C518;font-style:normal;font-weight:700}
+.presenter{display:flex;gap:6px;align-items:center;font-size:13px}
+.presenter button{background:#24365C;border:0;color:#fff;border-radius:7px;padding:5px 10px;font-weight:700;font-size:12.5px}
+.presenter button[aria-pressed=true]{background:#F5C518;color:#14213D}
+main{padding-bottom:calc(40px + var(--dh,0px))}
+
+/* ===== v2.1 visual polish ===== */
+:root{--bg:#F3F6FA;--line:#E1E7EF;--soft:#EEF2F7;--pri:#1A5BA8;--pri-soft:#E8F0FB;--r:16px;
+  --shadow:0 1px 2px rgba(16,30,54,.05),0 8px 24px -12px rgba(16,30,54,.12);--shadow-hi:0 2px 4px rgba(16,30,54,.06),0 16px 36px -14px rgba(16,30,54,.22)}
+body{font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;background:linear-gradient(180deg,#EAF1FA 0,#F3F6FA 260px) no-repeat,var(--bg)}
+button,.btn,.chip,.pill,.course,.expand,.item,.mrow{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .15s,color .15s}
+.btn:hover{border-color:#B9C6D8;background:#F8FAFD}.btn.pri:hover{background:#154C8E;border-color:#154C8E}
+.btn.pri:not(:disabled){box-shadow:0 4px 12px -4px rgba(26,91,168,.55)}
+.btn:active,.chip:active{transform:translateY(1px)}
+.concept{background:#0B1630;letter-spacing:.1px}
+header.app{background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);position:sticky;top:0;z-index:15;border-bottom:1px solid rgba(20,33,61,.07)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2D7FD8,#173E7A);display:grid;place-items:center;box-shadow:0 4px 10px -3px rgba(23,62,122,.5)}
+nav.tabs a:hover{background:var(--soft);color:var(--ink)}
+.pill{background:var(--soft);border-color:transparent}
+.banner{border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);border:0;position:relative;overflow:hidden}
+.banner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.banner.wait{background:#FFFBEF}.banner.wait::before{background:#E9A23B}
+.banner.open{background:#F0FAF4}.banner.open::before{background:var(--ok)}
+.bico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.banner.wait .bico{background:#FDEFD0;color:#9A5B00}.banner.open .bico{background:#D6F0E0;color:var(--ok)}
+.dot{box-shadow:0 0 0 0 rgba(27,115,68,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(27,115,68,.45)}70%{box-shadow:0 0 0 7px rgba(27,115,68,0)}100%{box-shadow:0 0 0 0 rgba(27,115,68,0)}}
+.search{border-radius:12px;box-shadow:var(--shadow);border-color:transparent}
+.search:focus-within{box-shadow:0 0 0 3px rgba(26,91,168,.2),var(--shadow)}
+.chip{box-shadow:0 1px 2px rgba(16,30,54,.05);border-color:var(--line)}
+.chip:hover{border-color:#B9C6D8}
+.chip[aria-pressed=true]::before{content:"";display:inline-block;width:12px;height:7px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translateY(-2px);margin-right:8px}
+.count{font-weight:600}
+.course{border:1px solid rgba(20,33,61,.06);border-radius:18px;position:relative}
+.course:hover{box-shadow:var(--shadow-hi)}
+.c-head{padding:18px 20px 12px}
+.c-code{letter-spacing:.3px;text-transform:uppercase;font-size:12px}
+.c-title{font-size:20px;letter-spacing:-.2px}
+.tag{border-radius:99px;padding:3px 10px}
+.cells{border:0;gap:10px;margin:0 20px;overflow:visible;border-radius:0}
+.cell{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#FBFCFE,#F6F8FB);padding:12px 14px}
+.cell:last-child{border-right:1px solid var(--line)}
+.cell .k{text-transform:uppercase;letter-spacing:.5px;font-size:11px}
+.cell .v{font-size:17px}
+.ic{width:22px;height:22px}
+.ic svg{width:13px;height:13px}
+.ic.ok{color:var(--ok)}.ic.warn{color:var(--warn)}.ic.bad{color:var(--bad)}
+.c-body{padding:14px 20px 20px}
+.sec{border-radius:14px;padding:14px;background:#FCFDFE}
+.sec:hover{border-color:#C5D3E6}
+.meter{height:10px;background:#E9EEF5}
+.meter i{border-radius:99px;background:linear-gradient(90deg,#3B82D6,#1A5BA8)}
+.meter.full i{background:linear-gradient(90deg,#E0584D,#B42318)} .meter.few i{background:linear-gradient(90deg,#E9A23B,#A35400)}
+.wlbox{border-radius:12px;border:1px solid #F3D9B1}
+.queue span{border-radius:50%;width:11px;height:11px}
+.panel{border-radius:14px;background:#fff}
+.next,.planb{border-radius:12px}
+.bars i{border-radius:6px 6px 2px 2px;background:#B9D0EC}
+.box{border:1px solid rgba(20,33,61,.06);border-radius:18px;padding:16px}
+.box h3{font-size:16.5px;letter-spacing:-.1px}
+.cmeter{height:10px}
+.cal .gl{border-top:1px dashed #E6EBF2}
+.cal .col{border-left:1px solid #EDF1F6}
+.blk{border-radius:8px;padding:3px 6px;box-shadow:0 1px 2px rgba(16,30,54,.08)}
+.blk.reg{background:#E3EEFB;border:0;border-left:4px solid #1A5BA8}
+.blk.wl{background:#FDF1E1;border:0;border-left:4px solid #D98A1E}
+.blk.cart{border-radius:8px}
+.item{border-radius:12px;background:#FCFDFE}
+.item:hover{border-color:#C5D3E6}
+.drawer{border-radius:18px 18px 0 0;padding:14px 28px}
+.cmp{border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cmp th,.cmp td{border:0;border-bottom:1px solid var(--line);padding:8px 12px}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
+.best{background:#EAF6EF;font-weight:650}
+.scrim{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .18s ease-out}
+.modal{border-radius:20px;padding:26px;animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+.mrow{border-radius:12px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.toast{border-radius:12px;animation:pop .2s ease-out}
+/* keep section time on one line */
+.sec{grid-template-columns:110px minmax(230px,1.3fr) 1fr 170px auto}
+body.noanim *,body.noanim *::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* ===== v2.2 polish ===== */
+.pagehead{margin:6px 2px 16px}
+.pagehead h1{margin:0;font-size:28px;letter-spacing:-.6px;font-weight:800}
+.pagehead p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7AA7E0,#1A5BA8);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 3px #fff,0 0 0 4px #D5E1F0}
+.course::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:var(--line)}
+.course.st-ok::before{background:#2FA36B}.course.st-warn::before{background:#E9A23B}.course.st-bad::before{background:#E0584D}
+.c-head{align-items:center}
+.c-head>div:first-child{flex:1;min-width:0}
+.verdict{display:inline-flex;align-items:center;gap:7px;font-weight:750;font-size:13.5px;padding:6px 12px 6px 7px;border-radius:99px;white-space:nowrap}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}.verdict.warn{background:var(--warn-bg);color:var(--warn)}.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict .ic{background:#fff}
+.expand{margin-left:10px}
+.cell:has(.v.bad){background:linear-gradient(180deg,#FFF8F7,#FFF3F1);border-color:#F5D5D0}
+.cell:has(.v.warn){background:linear-gradient(180deg,#FFFCF5,#FFF7EA);border-color:#F3E0BE}
+.cell:has(.v.ok){background:linear-gradient(180deg,#F8FCFA,#F2F9F5);border-color:#D3EBDD}
+.cell .v{font-size:18px}
+.panels{align-items:start}
+.item{position:relative;padding-left:16px;overflow:hidden}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.item:has(.st.ok)::before,.item:has(.st .ic.ok)::before{background:#2FA36B}
+.item:has(.st .ic.warn)::before{background:#E9A23B}
+.item:has(.st .ic.bad)::before{background:#E0584D}
+.btn.pri:disabled{background:#EEF2F7;border-color:#E1E7EF;color:#7A8AA3}
+aside .box:first-child{background:linear-gradient(180deg,#FFFFFF,#FBFCFE)}
+.cal{background:#FBFCFE;border-radius:12px;padding:6px 6px 4px 0}
+.box-h h3{display:flex;align-items:center;gap:8px}
+.sec .btn.sm{border-radius:99px;padding:6px 14px}
+.tag.cart{background:#EFE6FB}
+</style>
+</head>
+<body>
+<div class="concept"><span><b>Student redesign concept</b> · IEOR 4207 Human Factors, Group 5 · not affiliated with or endorsed by Columbia University</span><span style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span>Demo data only</span><div class="presenter" aria-label="Demo controls"><span style="padding:0 4px;color:#9FB2D3;font-weight:700">Demo</span><button id="pWin" aria-pressed="false">Open registration window</button><button id="pNotes" aria-pressed="false">Design notes</button><button id="pReset">Reset</button></div></span></div>
+<header class="app">
+  <div class="brand"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l8 14 8-14"/></svg></span>Vergil <small>Redesign v2</small></div>
+  <nav class="tabs" aria-label="Sections"><a href="#" aria-current="page">Course search</a><a href="#cartBox">Cart &amp; schedule</a></nav>
+  <div class="hdr-right">
+    <span class="avatar" aria-hidden="true">DS</span><span class="credits" id="who"></span>
+    <span class="pill">Fall 2026</span>
+  </div>
+</header>
+
+<div id="banner"></div>
+
+<main>
+  <section aria-label="Course results"><div class="pagehead"><h1>Find your Fall 2026 courses</h1><p>Every result shows seats, waitlist, eligibility and ratings, so you can decide without opening five pages.</p></div>
+    <div class="toolbar">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Search courses</span><input id="q" placeholder="Search by course, code or instructor"></label>
+      <span class="nb" aria-hidden="true">1</span>
+      <div id="chips" data-note="1" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <label style="display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px">Sort <select id="sort" class="chip"><option value="rel">Relevance</option><option value="seats">Most open seats</option><option value="rating">Highest rated</option></select></label>
+    </div>
+    <div class="count" id="count"></div>
+    <div id="list"></div>
+  </section>
+
+  <aside>
+    <section class="box" id="schedBox" aria-label="Weekly schedule">
+      <div class="box-h"><h3>This week <span class="nb" aria-hidden="true">4</span></h3><span class="credits" id="credTxt"></span></div>
+      <div class="cmeter" id="cmeter" aria-hidden="true"></div>
+      <div id="cal" class="cal" data-note="4" aria-label="Calendar of registered and planned courses"></div>
+      <div class="legend"><span><i style="background:#DCEBFA;border:1px solid #A9C8EC"></i>Registered</span><span><i style="background:#F1EAFA;border:1.5px dashed #A98BD3"></i>In cart</span><span><i style="background:#FDF1E1;border:1px solid #EBC28F"></i>Waitlisted</span><span><i style="border:2px solid #1D5FAF"></i>Preview</span><span><i style="background:repeating-linear-gradient(45deg,#FDE3C4,#FDE3C4 3px,#FFF3E3 3px,#FFF3E3 6px);border:1px solid #E08A2E"></i>Clash</span></div>
+    </section>
+    <section class="box" id="cartBox" aria-label="Registration cart">
+      <div class="box-h"><h3>Registration cart <span class="nb" aria-hidden="true">5</span></h3><button class="btn pri sm" id="regAll">Register all</button></div>
+      <div id="cart" data-note="5"></div>
+    </section>
+    <section class="box" aria-label="Your courses">
+      <div class="box-h"><h3>Your courses</h3></div>
+      <div id="mine"></div>
+    </section>
+  </aside>
+</main>
+
+<div class="drawer" id="drawer" hidden aria-label="Compare sections">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><strong style="font-size:17px">Compare sections <span class="nb" aria-hidden="true">3</span></strong><span class="credits">Up to 3. The best value in each row is shaded.</span><button class="btn sm ghost" id="cmpClear" style="margin-left:auto">Clear</button><button class="btn sm" id="cmpClose">Close</button></div>
+  <div id="cmp" data-note="3"></div>
+</div>
+
+<div class="scrim" id="scrim" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="modal"></div></div>
+<div class="toast" id="toast" role="status" hidden><span id="tMsg"></span><button id="tUndo" hidden>Undo</button></div>
+
+<aside class="notes-panel" aria-label="Design notes">
+  <h3>Design notes</h3>
+  <ol>
+    <li><span class="nb" style="display:inline-grid">1</span><div><b>Filters that answer the real question.</b> “Has open seats”, “I’m eligible” and “Fits my schedule”. <em>Recognition over recall</em></div></li>
+    <li><span class="nb" style="display:inline-grid">2</span><div><b>One row, four answers.</b> Seats, waitlist, eligibility and rating side by side, with icon + word + colour. <em>Proximity compatibility · redundant coding</em></div></li>
+    <li><span class="nb" style="display:inline-grid">3</span><div><b>Compare up to 3 sections</b> in one table instead of holding them in memory. <em>Working-memory limits</em></div></li>
+    <li><span class="nb" style="display:inline-grid">4</span><div><b>Schedule preview.</b> Hover or focus a section to see it on your week; clashes are striped. <em>Visibility · error prevention</em></div></li>
+    <li><span class="nb" style="display:inline-grid">5</span><div><b>Cart checked before the window opens.</b> Each item says what will happen when you register. <em>Feedforward · time-pressure support</em></div></li>
+    <li><span class="nb" style="display:inline-grid">6</span><div><b>Waitlist before you join</b>: queue, your position, list type and past odds. <em>Visibility of system status</em></div></li>
+    <li><span class="nb" style="display:inline-grid">7</span><div><b>Blocked? The next step and a Plan B.</b> Names the missing course and an open, eligible alternative. <em>Error recovery</em></div></li>
+    <li><span class="nb" style="display:inline-grid">8</span><div><b>Clear outcome after registering</b>, plus undo for drops. <em>Feedback · forgiveness</em></div></li>
+  </ol>
+</aside>
+
+
+<script>
+'use strict';
+const DAYS=['Mon','Tue','Wed','Thu','Fri'];
+const STUDENT={name:'Demo student',program:'MS Business Analytics, SEAS Graduate',record:['IEOR E4150'],max:20};
+const C=[
+ {code:'IEOR E4100',title:'Statistics & Simulation',cr:3,desc:'Monte Carlo methods, random variate generation, discrete-event simulation and output analysis.',pre:['IEOR E4150','IEOR E4004'],who:{ok:true,t:'Open to SEAS graduate and undergraduate students'},planB:['IEOR E4404'],
+  ev:{s:3.9,n:281,terms:5,trend:[3.6,3.8,4.0,3.9,4.1],clear:3.8,org:4.0,work:'Heavy',rec:78,themes:['Heavy problem sets','Rigorous','Useful for quant roles']},
+  secs:[{id:'001',days:['Tue','Thu'],s:'10:10',e:'11:25',room:'833 Mudd',ins:'M. Lindqvist',tk:60,cap:60,wl:{n:14,type:'Automatic',odds:43}}]},
+ {code:'IEOR E4404',title:'Simulation',cr:3,desc:'Simulation modelling and analysis for operations research; overlaps strongly with E4100.',pre:['IEOR E4150'],who:{ok:true,t:'Open to SEAS graduate students'},planB:[],
+  ev:{s:4.2,n:198,terms:5,trend:[4.0,4.1,4.1,4.3,4.2],clear:4.3,org:4.1,work:'Medium',rec:84,themes:['Clear lectures','Hands-on projects']},
+  secs:[{id:'001',days:['Mon','Wed'],s:'10:10',e:'11:25',room:'301 Pupin',ins:'A. Okafor',tk:48,cap:60,wl:null}]},
+ {code:'IEOR E4745',title:'Applied Financial Risk Management',cr:3,desc:'Market and credit risk, VaR, stress testing and regulation.',pre:[],who:{ok:true,t:'Open to SEAS graduate students'},planB:[],
+  ev:{s:3.9,n:692,terms:5,trend:[3.7,3.9,3.8,4.0,3.9],clear:3.9,org:3.8,work:'Medium',rec:74,themes:['Practical cases','Fast pace']},
+  secs:[{id:'001',days:['Mon','Wed'],s:'13:10',e:'14:25',room:'501 NWC',ins:'R. Patel',tk:55,cap:55,wl:{n:23,type:'Instructor-managed',odds:21}},
+        {id:'002',days:['Mon'],s:'16:10',e:'18:40',room:'417 Mudd',ins:'L. Moreau',tk:47,cap:55,wl:null}]},
+ {code:'IEOR E4507',title:'Healthcare Operations Management',cr:3,desc:'Capacity planning, scheduling and queueing in hospitals and clinics.',pre:[],who:{ok:true,t:'Open to all graduate students'},planB:[],
+  ev:{s:4.6,n:179,terms:5,trend:[4.4,4.5,4.5,4.7,4.6],clear:4.7,org:4.6,work:'Light',rec:91,themes:['Engaging guest speakers','Fair grading']},
+  secs:[{id:'001',days:['Wed'],s:'19:00',e:'21:30',room:'309 Havemeyer',ins:'J. Kim',tk:31,cap:45,wl:null}]},
+ {code:'IEOR E4525',title:'Machine Learning for OR & FE',cr:3,desc:'Supervised and unsupervised learning with applications in operations and finance.',pre:['IEOR E4150'],who:{ok:true,t:'Open to SEAS graduate students'},planB:['IEOR E4507'],
+  ev:{s:4.0,n:456,terms:5,trend:[3.8,4.0,4.1,3.9,4.0],clear:4.0,org:4.1,work:'Heavy',rec:80,themes:['Python heavy','Great for interviews']},
+  secs:[{id:'001',days:['Fri'],s:'10:10',e:'12:40',room:'Davis Aud.',ins:'S. Varga',tk:100,cap:100,wl:{n:41,type:'Automatic',odds:18}}]},
+ {code:'IEOR E4208',title:'Seminar in Human Factors Design',cr:3,desc:'Project-based seminar applying human factors methods to product design.',pre:[],who:{ok:true,t:'Open to SEAS graduate students'},planB:[],
+  ev:{s:4.5,n:50,terms:3,trend:[4.3,4.6,4.5],clear:4.4,org:4.6,work:'Medium',rec:89,themes:['Small class','Real clients']},
+  secs:[{id:'001',days:['Thu'],s:'16:10',e:'18:40',room:'627 Mudd',ins:'D. Rossi',tk:18,cap:20,wl:null}]},
+ {code:'IEOR E8100',title:'Advanced Topics in IEOR',cr:3,desc:'Research seminar on current topics in operations research.',pre:[],who:{ok:false,t:'IEOR PhD students only; others need instructor approval'},planB:['IEOR E4208'],
+  ev:{s:4.2,n:34,terms:4,trend:[4.0,4.3,4.1,4.2],clear:4.1,org:4.2,work:'Heavy',rec:82,themes:['Research papers','Discussion-based']},
+  secs:[{id:'001',days:['Tue'],s:'13:10',e:'15:40',room:'524 Mudd',ins:'H. Tanaka',tk:9,cap:15,wl:null}]},
+ {code:'IEOR E4207',title:'Human Factors: Performance',cr:3,desc:'Human capabilities and limitations in system design.',pre:[],who:{ok:true,t:'Open to all'},planB:[],hidden:true,
+  ev:{s:4.4,n:213,terms:5,trend:[4.2,4.3,4.4,4.5,4.4],clear:4.5,org:4.3,work:'Medium',rec:88,themes:['Real-world examples']},
+  secs:[{id:'001',days:['Mon'],s:'16:10',e:'18:40',room:'Mudd',ins:'L. Gold',tk:40,cap:45,wl:null}]},
+ {code:'IEME E4200',title:'Human-Centered Design and Innovation',cr:3,desc:'Design thinking and prototyping.',pre:[],who:{ok:true,t:'Open to all'},planB:[],hidden:true,
+  ev:{s:4.3,n:263,terms:5,trend:[4.1,4.2,4.3,4.4,4.3],clear:4.3,org:4.2,work:'Medium',rec:86,themes:['Team projects']},
+  secs:[{id:'001',days:['Tue'],s:'16:10',e:'18:40',room:'Mudd',ins:'K. Novak',tk:50,cap:60,wl:null}]},
+];
+const byCode=Object.fromEntries(C.map(c=>[c.code,c]));
+const init=()=>({reg:[{c:'IEOR E4207',s:'001'},{c:'IEME E4200',s:'001'}],wl:[],cart:[],cmp:[],open:{'IEOR E4100':true},chips:{},q:'',sort:'rel',winOpen:false,preview:null,fresh:0});
+let S=init();
+
+const $=id=>document.getElementById(id);
+const sec=(c,s)=>byCode[c].secs.find(x=>x.id===s);
+const key=(c,s)=>c+'|'+s;
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const fmt=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(m).padStart(2,'0')+ap};
+const when=x=>x.days.join('/')+' '+fmt(x.s)+'–'+fmt(x.e);
+const overlap=(a,b)=>a.days.some(d=>b.days.includes(d))&&mins(a.s)<mins(b.e)&&mins(b.s)<mins(a.e);
+const inList=(l,c,s)=>l.some(x=>x.c===c&&(s==null||x.s===s));
+const regCredits=()=>S.reg.reduce((a,x)=>a+byCode[x.c].cr,0);
+const cartCredits=()=>S.cart.reduce((a,x)=>a+byCode[x.c].cr,0);
+
+function clashes(c,s){ // with registered, waitlisted and cart (other courses)
+  const me=sec(c,s);const out=[];
+  for(const l of [S.reg,S.cart,S.wl]) for(const x of l){ if(x.c===c) continue; if(overlap(me,sec(x.c,x.s))) out.push(x.c+' '+when(sec(x.c,x.s)));}
+  return out;
+}
+function elig(c,s){
+  const co=byCode[c];const list=[];
+  for(const p of co.pre){const ok=STUDENT.record.includes(p);list.push({grp:'Prerequisites',ok:ok?'ok':'bad',t:p,s:ok?'Completed Fall 2025':'Not on your academic record'});}
+  if(!co.pre.length) list.push({grp:'Prerequisites',ok:'ok',t:'None required',s:''});
+  list.push({grp:'Who can enroll',ok:co.who.ok?'ok':'warn',t:co.who.t,s:co.who.ok?'You: SEAS graduate, MS Business Analytics':'You can request instructor approval'});
+  const cl=clashes(c,s);
+  list.push({grp:'Your schedule',ok:cl.length?'warn':'ok',t:cl.length?'Clashes with '+cl[0]:'Section '+s+' fits your schedule',s:when(sec(c,s))});
+  const tot=regCredits()+(inList(S.cart,c)?cartCredits():cartCredits()+co.cr);
+  list.push({grp:'Credit limit',ok:tot<=STUDENT.max?'ok':'bad',t:tot+' of '+STUDENT.max+' credits with your cart',s:'Term maximum is '+STUDENT.max});
+  const missing=co.pre.filter(p=>!STUDENT.record.includes(p));
+  const status=missing.length||tot>STUDENT.max?'bad':(!co.who.ok||cl.length?'warn':'ok');
+  return {list,missing,cl,status,approval:!co.who.ok};
+}
+function seatInfo(x){const left=x.cap-x.tk;if(left<=0)return{st:'bad',v:'Full',s:x.tk+' of '+x.cap+' taken'};if(left<=3)return{st:'warn',v:left+' open',s:x.tk+' of '+x.cap+' taken'};return{st:'ok',v:left+' open',s:x.tk+' of '+x.cap+' taken'};}
+const ICON={ok:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>',
+ warn:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 3.5v5.5"/><path d="M8 12.6v.1"/></svg>',
+ bad:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>'};
+const ic=st=>`<span class="ic ${st}" aria-hidden="true">${ICON[st]}</span>`;
+function outcome(c,s){ // predicted result if registered now
+  const x=sec(c,s),e=elig(c,s);
+  if(e.missing.length) return {st:'bad',t:'Will be blocked',d:'Missing '+e.missing.join(', ')};
+  if(e.list.find(i=>i.grp==='Credit limit').ok==='bad') return {st:'bad',t:'Will be blocked',d:'Over the credit limit'};
+  if(e.approval) return {st:'warn',t:'Needs instructor approval',d:'Request is sent when you register'};
+  if(e.cl.length) return {st:'warn',t:'Time clash',d:'Clashes with '+e.cl[0].split(' ').slice(0,2).join(' ')};
+  if(x.tk>=x.cap) return {st:'warn',t:'Will join waitlist at #'+(x.wl.n+1),d:x.wl.type+' list · about '+x.wl.odds+'% got a seat in past terms'};
+  return {st:'ok',t:'Ready: seat available',d:(x.cap-x.tk)+' seats open now'};
+}
+function bestSec(c){return byCode[c].secs.slice().sort((a,b)=>(b.cap-b.tk)-(a.cap-a.tk))[0];}
+
+/* ---------- render ---------- */
+const CHIPS=[['open','Has open seats'],['elig',"I'm eligible"],['fits','Fits my schedule'],['r4','Rated 4.0+']];
+function renderChips(){$('chips').innerHTML=CHIPS.map(([k,l])=>`<button class="chip" data-chip="${k}" aria-pressed="${!!S.chips[k]}">${l}</button>`).join('');}
+function filtered(){
+  let l=C.filter(c=>!c.hidden);
+  const q=S.q.trim().toLowerCase();
+  if(q) l=l.filter(c=>(c.code+' '+c.title+' '+c.secs.map(s=>s.ins).join(' ')).toLowerCase().includes(q));
+  if(S.chips.open) l=l.filter(c=>c.secs.some(s=>s.tk<s.cap));
+  if(S.chips.elig) l=l.filter(c=>c.secs.some(s=>elig(c.code,s.id).status!=='bad'&&c.who.ok));
+  if(S.chips.fits) l=l.filter(c=>c.secs.some(s=>!clashes(c.code,s.id).length));
+  if(S.chips.r4) l=l.filter(c=>c.ev.s>=4);
+  if(S.sort==='seats') l.sort((a,b)=>(bestSec(b.code).cap-bestSec(b.code).tk)-(bestSec(a.code).cap-bestSec(a.code).tk));
+  if(S.sort==='rating') l.sort((a,b)=>b.ev.s-a.ev.s);
+  return l;
+}
+function summaryCells(co,first){
+  const x=bestSec(co.code);const si=seatInfo(x);const e=elig(co.code,x.id);
+  const multi=co.secs.length>1?` <span class="s">(best of ${co.secs.length})</span>`:'';
+  const wl=x.tk<x.cap?{st:'ok',v:'Not needed',s:'Seats are available'}:{st:'warn',v:x.wl.n+' waiting',s:`You'd be #${x.wl.n+1} · ${x.wl.odds}% got in`};
+  const el=e.missing.length?{st:'bad',v:'Missing '+e.missing[0].split(' ')[1],s:'Prerequisite not met'}:(!co.who.ok?{st:'warn',v:'Approval needed',s:'Restricted to IEOR PhD'}:(e.cl.length?{st:'warn',v:'Time clash',s:'Another section may fit'}:{st:'ok',v:'Eligible',s:'All requirements met'}));
+  const n1=first?'<span class="nb" aria-hidden="true">2</span>':'';
+  return `<div class="cells" ${first?'data-note="2"':''}>
+   <div class="cell"><div class="k">Seats ${n1}</div><div class="v ${si.st}">${ic(si.st)}${si.v}${multi}</div><div class="s">${si.s}</div></div>
+   <div class="cell"><div class="k">Waitlist</div><div class="v ${wl.st}">${ic(wl.st)}${wl.v}</div><div class="s">${wl.s}</div></div>
+   <div class="cell"><div class="k">Can I take it?</div><div class="v ${el.st}">${ic(el.st)}${el.v}</div><div class="s">${el.s}</div></div>
+   <div class="cell"><div class="k">Instructor rating</div><div class="v"><span class="ic star" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg></span>${co.ev.s.toFixed(1)} <span class="s">/ 5</span></div><div class="s">${co.ev.n} responses, ${co.ev.terms} terms</div></div>
+  </div>`;
+}
+function secRow(co,x,firstCourse){
+  const k=key(co.code,x.id);const si=seatInfo(x);const pct=Math.min(100,Math.round(x.tk/x.cap*100));
+  const cl=clashes(co.code,x.id);
+  const inCart=inList(S.cart,co.code,x.id),isReg=inList(S.reg,co.code,x.id),isWl=inList(S.wl,co.code,x.id),otherReg=inList(S.reg,co.code)&&!isReg;
+  const inCmp=S.cmp.includes(k);
+  let act='';
+  if(isReg) act=`<span class="tag reg">Registered</span>`;
+  else if(isWl) act=`<span class="tag wl">Waitlisted #${S.wl.find(w=>w.c===co.code).pos}</span>`;
+  else act=`<button class="btn sm ${inCart?'on':''}" data-cart="${k}" aria-pressed="${inCart}">${inCart?'✓ In cart':'Add to cart'}</button>`;
+  act+=`<button class="btn sm ${inCmp?'on':''}" data-cmp="${k}" aria-pressed="${inCmp}">${inCmp?'Comparing':'Compare'}</button>`;
+  let wl='';
+  if(x.tk>=x.cap&&x.wl){
+    const q=Array.from({length:Math.min(x.wl.n,40)},()=>'<span></span>').join('');
+    wl=`<div class="wlbox" ${firstCourse?'data-note="6"':''}>${firstCourse?'<span class="nb" aria-hidden="true">6</span> ':''}<b>${x.wl.n} people are waiting. You'd be #${x.wl.n+1}.</b><div class="queue" aria-hidden="true">${q}${x.wl.n>40?'<b style="font-size:12px">+'+(x.wl.n-40)+'</b>':''}<span class="you"></span></div>${x.wl.type} list: ${x.wl.type==='Automatic'?'open seats go to the next person in line':'the instructor chooses who gets in'}. Over the last 3 terms, about <b>${x.wl.odds}%</b> of this waitlist got a seat.</div>`;
+  }
+  return `<div class="sec ${cl.length?'conflict':''}" data-prev="${k}" tabindex="0" aria-label="Section ${x.id}, ${when(x)}. Focus to preview on your schedule.">
+   <div><b>Section ${x.id}</b><div class="s" style="font-size:13px;color:var(--muted)">${x.room}</div></div>
+   <div><b>${when(x)}</b><div style="font-size:13px;color:var(--muted)">${x.ins} · ★ ${co.ev.s.toFixed(1)}</div></div>
+   <div><div class="meter ${si.st==='bad'?'full':si.st==='warn'?'few':''}"><i style="width:${pct}%"></i></div><span style="font-size:13px" class="${si.st}">${x.tk} of ${x.cap} taken${si.st==='bad'?', full':''}</span></div>
+   <div style="font-size:13px;color:var(--muted)">${otherReg?'You are registered in another section':''}</div>
+   <div class="sec-actions">${act}</div>
+   ${cl.length?`<div class="conf">${ic('warn')} Clashes with ${cl.join('; ')}</div>`:''}
+   ${wl}
+  </div>`;
+}
+function eligPanel(co,firstCourse){
+  const x=bestSec(co.code);const e=elig(co.code,x.id);
+  const groups=[...new Set(e.list.map(i=>i.grp))];
+  let head=e.status==='ok'?`<div class="next" style="background:var(--ok-bg)">${ic('ok')} <b>You can register for this course.</b></div>`:e.status==='bad'?`<div class="next">${ic('bad')} <b>You can't register yet: ${e.missing.length?e.missing.length+' requirement missing':'credit limit'}</b></div>`:`<div class="next warnb">${ic('warn')} <b>You can register, but check the item below.</b></div>`;
+  let next='';
+  if(e.missing.length){
+    next=`<div class="next" ${firstCourse?'data-note="7"':''}>${firstCourse?'<span class="nb" aria-hidden="true">7</span> ':''}<b>To take ${co.code}, you need ${e.missing[0]}.</b> It is next offered Spring 2027. Complete it first, or ask the instructor for an override.<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-toast="Override request drafted to ${x.ins}">Request an override</button></div></div>`;
+  }
+  if(e.approval){next=`<div class="next warnb"><b>Instructor approval needed.</b> Registering sends a request to ${x.ins}; you'll see “Pending approval” until they answer.</div>`;}
+  let pb='';
+  if((e.status!=='ok'||x.tk>=x.cap)&&co.planB.length){
+    const b=byCode[co.planB[0]],bx=bestSec(b.code),bo=outcome(b.code,bx.id);
+    pb=`<div class="planb"><b>Plan B:</b> ${b.code} ${b.title} · ${when(bx)} · <span class="${bo.st}">${bo.t}</span> · ★ ${b.ev.s.toFixed(1)}<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-cart="${key(b.code,bx.id)}">${inList(S.cart,b.code)?'✓ In cart':'Add Plan B to cart'}</button><button class="link" data-goto="${b.code}">View course</button></div></div>`;
+  }
+  return `<div class="panel"><h4>Can I take this? <span style="font-weight:500;color:var(--muted);font-size:13px">checked against your record</span></h4>${head}${next}
+   ${groups.map(g=>`<div style="font-size:12.5px;font-weight:750;color:var(--muted);margin-top:8px">${g}</div>`+e.list.filter(i=>i.grp===g).map(i=>`<div class="check">${ic(i.ok)}<div><div class="t">${i.t}</div>${i.s?`<div class="s">${i.s}</div>`:''}</div></div>`).join('')).join('')}${pb}</div>`;
+}
+function evalPanel(co){
+  const ev=co.ev;const mx=5;const yrs=['Fa 21','Fa 22','Fa 23','Fa 24','Fa 25'].slice(-ev.trend.length);
+  return `<div class="panel"><h4>Faculty evaluations <span style="font-weight:500;color:var(--muted);font-size:13px">from end-of-term surveys</span></h4>
+   <div style="display:flex;gap:12px;align-items:center"><div class="score">${ev.s.toFixed(1)}<span style="font-size:16px;color:var(--muted)">/5</span></div><div style="font-size:13.5px;color:var(--muted)">${bestSec(co.code).ins}<br>${ev.n} responses over ${ev.terms} terms</div></div>
+   <div class="bars" aria-label="Rating by term">${ev.trend.map((v,i)=>`<div><b style="color:var(--ink)">${v.toFixed(1)}</b><i style="height:${Math.round((v-3)/(mx-3)*48)+6}px"></i>${yrs[i]}</div>`).join('')}</div>
+   <div class="dims"><span>Explains clearly <b>${ev.clear}</b></span><span>Well organised <b>${ev.org}</b></span><span>Workload <b>${ev.work}</b></span><span>Would recommend <b>${ev.rec}%</b></span></div>
+   <div class="themes">${ev.themes.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+   <div style="margin-top:10px"><button class="link" data-toast="Opens the original Fall 2025 PDF (demo)">Download Fall 2025 PDF</button></div></div>`;
+}
+function renderList(){
+  const l=filtered();
+  $('count').textContent=l.length+' courses in Fall 2026'+(Object.values(S.chips).some(Boolean)?' match your filters':'');
+  if(!l.length){$('list').innerHTML='<div class="course" style="padding:20px">No courses match. Try removing a filter.</div>';return;}
+  $('list').innerHTML=l.map((co,i)=>{
+    const open=!!S.open[co.code];const first=co.code==='IEOR E4100';
+    const tags=[];if(inList(S.reg,co.code))tags.push('<span class="tag reg">Registered</span>');if(inList(S.wl,co.code))tags.push('<span class="tag wl">Waitlisted</span>');if(inList(S.cart,co.code))tags.push('<span class="tag cart">In cart</span>');
+    const reg=inList(S.reg,co.code),wlst=inList(S.wl,co.code);
+    const vx=bestSec(co.code),vo=outcome(co.code,vx.id);
+    const verdict=reg?{st:'ok',t:'Registered'}:wlst?{st:'warn',t:'On the waitlist'}:{st:vo.st,t:vo.st==='ok'?'Ready to register':vo.t};
+    return `<article class="course st-${verdict.st}" id="c-${co.code.replace(/\W/g,'')}">
+     <div class="c-head"><div><div class="c-code">${co.code} · ${co.cr} credits · ${co.secs.length} section${co.secs.length>1?'s':''}</div><h2 class="c-title">${co.title}</h2>${tags.length?`<div class="c-tags">${tags.join('')}</div>`:''}</div>
+      <span class="verdict ${verdict.st}">${ic(verdict.st)}${verdict.t}</span><button class="expand" data-exp="${co.code}" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} details for ${co.code}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+     ${summaryCells(co,i===0)}
+     <div class="c-body">${open?`<p class="desc">${co.desc}</p>${co.secs.map(x=>secRow(co,x,first)).join('')}<div class="panels">${eligPanel(co,first)}${evalPanel(co)}</div>`:co.secs.map(x=>secRow(co,x,first)).join('')}</div>
+    </article>`;}).join('');
+}
+function renderCal(){
+  const H0=9,H1=22,RH=22;
+  let h='<div style="grid-row:1;grid-column:1"></div>'+DAYS.map((d,i)=>`<div class="dh" style="grid-row:1;grid-column:${i+2}">${d}</div>`).join('');
+  const cols=DAYS.map(()=>[]);
+  const add=(c,s,cls)=>{const x=sec(c,s);x.days.forEach(d=>{const i=DAYS.indexOf(d);cols[i].push({c,cls,top:(mins(x.s)-H0*60)/60*RH,h:(mins(x.e)-mins(x.s))/60*RH,x});});};
+  S.reg.forEach(r=>add(r.c,r.s,'reg'));S.wl.forEach(r=>add(r.c,r.s,'wl'));S.cart.forEach(r=>add(r.c,r.s,'cart'));
+  if(S.preview){const [c,s]=S.preview.split('|');if(!inList(S.reg,c,s)&&!inList(S.cart,c,s)){const cl=clashes(c,s).length;add(c,s,cl?'clash':'prev');}}
+  let rows='';for(let hh=H0;hh<H1;hh++){rows+=`<div class="hr" style="grid-row:${hh-H0+2};grid-column:1">${hh%12||12}${hh<12?'a':'p'}</div>`+DAYS.map((d,i)=>hh===H0?`<div class="col" style="grid-row:2 / span ${H1-H0};grid-column:${i+2}">${Array.from({length:H1-H0},()=>'<div class="gl"></div>').join('')}${cols[i].map(b=>`<div class="blk ${b.cls}" style="top:${b.top}px;height:${b.h-2}px" title="${b.c} ${when(b.x)}">${b.c.split(' ')[1]}${b.cls==='clash'?' clash':''}</div>`).join('')}</div>`:'').join('');}
+  $('cal').innerHTML=h+rows;
+  const rc=regCredits(),cc=cartCredits();
+  $('credTxt').textContent=`${rc} registered + ${cc} in cart of ${STUDENT.max} credits`;
+  $('cmeter').innerHTML=`<i style="width:${rc/STUDENT.max*100}%;background:#1D5FAF"></i><i style="width:${cc/STUDENT.max*100}%;background:#A98BD3"></i>`;
+}
+function renderCart(){
+  if(!S.cart.length){$('cart').innerHTML='<div class="empty">Add sections before your window opens. We check each one now, so there are no surprises at 9:00.</div>';}
+  else $('cart').innerHTML=S.cart.map(it=>{const co=byCode[it.c],o=outcome(it.c,it.s);
+    return `<div class="item"><div class="row"><div><div class="nm">${it.c} · ${co.title}</div><div style="font-size:13px;color:var(--muted)">Section ${it.s} · ${when(sec(it.c,it.s))}</div></div><button class="btn sm ghost" data-uncart="${key(it.c,it.s)}" aria-label="Remove ${it.c} from cart">Remove</button></div>
+     <div class="st ${o.st}">${ic(o.st)}<div><b>${o.t}</b><div style="color:var(--muted)">${o.d}</div></div></div>${o.st==='bad'&&co.planB.length?`<div style="margin-top:6px"><button class="link" data-swap="${key(it.c,it.s)}">Swap for Plan B: ${co.planB[0]}</button></div>`:''}</div>`;}).join('');
+  $('regAll').disabled=!S.winOpen||!S.cart.length;
+  $('regAll').textContent=S.winOpen?'Register all':'Opens at 9:00';
+}
+function renderMine(){
+  const r=S.reg.map(x=>`<div class="item"><div class="row"><div><div class="nm">${x.c} · ${byCode[x.c].title}</div><div style="font-size:13px;color:var(--muted)">Section ${x.s} · ${when(sec(x.c,x.s))}</div><div class="st ok">${ic('ok')}<b>Registered</b></div></div><button class="btn sm ghost" data-drop="${key(x.c,x.s)}">Drop</button></div></div>`).join('');
+  const w=S.wl.map(x=>`<div class="item"><div class="row"><div><div class="nm">${x.c} · ${byCode[x.c].title}</div><div style="font-size:13px;color:var(--muted)">Section ${x.s} · ${when(sec(x.c,x.s))}</div><div class="st warn">${ic('warn')}<div><b>Waitlisted #${x.pos}</b><div style="color:var(--muted)">We'll email you the moment a seat opens.${x.swap?' Auto-drop '+x.swap+' if you get in.':''}</div></div></div></div><button class="btn sm ghost" data-leave="${x.c}">Leave</button></div></div>`).join('');
+  $('mine').innerHTML=r+w||'<div class="empty">No courses yet.</div>';
+}
+function renderCmp(){
+  const d=$('drawer');
+  if(!S.cmp.length){d.hidden=true;document.body.style.setProperty('--dh','0px');return;}
+  d.hidden=false;document.body.classList.add('drawer-open');
+  const items=S.cmp.map(k=>{const [c,s]=k.split('|');return {c,s,co:byCode[c],x:sec(c,s)};});
+  const rows=[
+   ['Time',i=>when(i.x),null],
+   ['Seats',i=>{const si=seatInfo(i.x);return `<span class="${si.st}">${ic(si.st)} ${si.v}</span>`},i=>i.x.cap-i.x.tk],
+   ['Waitlist',i=>i.x.tk<i.x.cap?'Not needed':`${i.x.wl.n} waiting · ${i.x.wl.odds}% got in`,i=>i.x.tk<i.x.cap?100:i.x.wl.odds],
+   ['Can I take it?',i=>{const o=outcome(i.c,i.s);return `<span class="${o.st}">${ic(o.st)} ${o.t}</span>`},i=>({ok:2,warn:1,bad:0})[outcome(i.c,i.s).st]],
+   ['Fits my schedule',i=>clashes(i.c,i.s).length?`<span class="warn">${ic('warn')} Clash</span>`:`<span class="ok">${ic('ok')} Yes</span>`,i=>clashes(i.c,i.s).length?0:1],
+   ['Instructor rating',i=>`★ ${i.co.ev.s.toFixed(1)} · ${i.x.ins}`,i=>i.co.ev.s],
+   ['Workload',i=>i.co.ev.work,i=>({Light:3,Medium:2,Heavy:1})[i.co.ev.work]],
+   ['Would recommend',i=>i.co.ev.rec+'%',i=>i.co.ev.rec],
+  ];
+  $('cmp').innerHTML=`<table class="cmp"><thead><tr><th></th>${items.map(i=>`<th>${i.c} · Section ${i.s}<div style="font-weight:500;color:var(--muted);font-size:13px">${i.co.title}</div><button class="link" style="font-size:13px" data-cmp="${key(i.c,i.s)}">Remove</button></th>`).join('')}</tr></thead><tbody>${rows.map(([n,f,sc])=>{let best=-1;if(sc&&items.length>1){const v=items.map(sc);const m=Math.max(...v);if(v.filter(x=>x===m).length<v.length)best=v.indexOf(m);}return `<tr><th>${n}</th>${items.map((i,j)=>`<td class="${j===best?'best':''}">${f(i)}</td>`).join('')}</tr>`}).join('')}</tbody></table>`;
+  requestAnimationFrame(()=>document.body.style.setProperty('--dh',d.offsetHeight+'px'));
+}
+function renderBanner(){
+  $('banner').innerHTML=S.winOpen
+   ?`<div class="banner open" role="status"><span class="bico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="big">Your registration window is open.</span><span>Register your cart in one step. Approval may be needed for some adds.</span><span class="fresh"><span class="dot" aria-hidden="true"></span><span id="freshTxt"></span><button class="link" id="refresh">Refresh</button></span></div>`
+   :`<div class="banner wait" role="status"><span class="bico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="big">Your window opens Monday at 9:00 AM.</span><span>Build your cart now: we check prerequisites, clashes and credits in advance.</span><span class="fresh"><span class="dot" aria-hidden="true"></span><span id="freshTxt"></span><button class="link" id="refresh">Refresh</button></span></div>`;
+  tickFresh();
+}
+function tickFresh(){const el=$('freshTxt');if(el)el.textContent=S.fresh<5?'Seat counts updated just now':'Seat counts updated '+S.fresh+'s ago';}
+function render(){renderChips();renderList();renderCal();renderCart();renderMine();renderCmp();
+  $('who').textContent=STUDENT.name+' · '+STUDENT.program;
+  $('pWin').setAttribute('aria-pressed',S.winOpen);$('pWin').textContent=S.winOpen?'Close window':'Open registration window';}
+
+/* ---------- actions ---------- */
+let undoFn=null,tT=null;
+function toast(msg,undo){$('tMsg').textContent=msg;$('tUndo').hidden=!undo;undoFn=undo||null;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>{$('toast').hidden=true;undoFn=null;},undo?8000:3500);}
+$('tUndo').onclick=()=>{if(undoFn){undoFn();undoFn=null;$('toast').hidden=true;render();}};
+function toggleCart(k){const [c,s]=k.split('|');
+  if(inList(S.cart,c,s)){S.cart=S.cart.filter(x=>!(x.c===c&&x.s===s));toast(c+' removed from cart',()=>S.cart.push({c,s}));}
+  else{S.cart=S.cart.filter(x=>x.c!==c);S.cart.push({c,s});toast(c+' section '+s+' added to cart');}
+  render();}
+function openModal(html){$('modal').innerHTML=html;$('scrim').hidden=false;const f=$('modal').querySelector('button');f&&f.focus();}
+function closeModal(){$('scrim').hidden=true;$('regAll').focus();}
+$('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeModal();});
+$('scrim').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function registerAll(){
+  const rows=S.cart.map(it=>{const o=outcome(it.c,it.s),x=sec(it.c,it.s),e=elig(it.c,it.s);
+    const checks=[
+      [x.tk<x.cap?'ok':'warn',x.tk<x.cap?(x.cap-x.tk)+' seats open':'Section full: '+x.wl.n+' waiting'],
+      [e.missing.length?'bad':'ok',e.missing.length?'Missing '+e.missing.join(', '):'Prerequisites met'],
+      [e.cl.length?'warn':'ok',e.cl.length?'Clashes with '+e.cl[0]:'No time clashes'],
+      [e.approval?'warn':'ok',e.approval?'Instructor approval needed':'No approval needed'],
+    ];
+    const swapOpts=[...S.reg.map(r=>r.c),...S.cart.filter(o=>o.c!==it.c).map(o=>o.c)].map(c=>`<option value="${c}">${c}</option>`).join('');
+    return `<div class="mrow"><div class="h"><span>${it.c} · Section ${it.s}</span><span class="${o.st}">${o.t}</span></div><ul>${checks.map(([st,t])=>`<li>${ic(st)}${t}</li>`).join('')}</ul>${x.tk>=x.cap&&!e.missing.length?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" data-jw="${it.c}" checked> Join the waitlist if the section is full</label><label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px">If I get a seat, auto-drop <select data-sw="${it.c}" class="chip" style="min-height:34px;padding:4px 8px"><option value="">nothing</option>${swapOpts}</select></label>`:''}</div>`;}).join('');
+  openModal(`<h2 id="mTitle">Review before you register</h2><p class="sub">We checked everything below a moment ago. Seat counts updated ${S.fresh<5?'just now':S.fresh+'s ago'}.</p>${rows}<div class="mfoot"><button class="btn" id="mCancel">Back to cart</button><button class="btn pri" id="mOk">Confirm registration</button></div>`);
+  $('mCancel').onclick=closeModal;
+  $('mOk').onclick=()=>{
+    const res=[];const keep=[];
+    S.cart.forEach(it=>{const x=sec(it.c,it.s),e=elig(it.c,it.s);
+      const jw=$('modal').querySelector(`[data-jw="${it.c}"]`),sw=$('modal').querySelector(`[data-sw="${it.c}"]`);
+      if(e.missing.length){res.push({st:'bad',c:it.c,t:'Not registered',d:'Missing '+e.missing.join(', ')+'.',next:byCode[it.c].planB.length?`Plan B: ${byCode[it.c].planB[0]} is open and you're eligible.`:'Request an override from the instructor.'});keep.push(it);return;}
+      if(e.approval){res.push({st:'warn',c:it.c,t:'Request sent',d:'Waiting for '+x.ins+' to approve.',next:'You will get an email when they decide. Nothing else to do now.'});return;}
+      if(x.tk>=x.cap){ if(jw&&jw.checked){x.wl.n++;S.wl.push({c:it.c,s:it.s,pos:x.wl.n,swap:sw&&sw.value||''});res.push({st:'warn',c:it.c,t:'Waitlisted #'+x.wl.n,d:x.wl.type+' list · about '+x.wl.odds+'% got a seat in past terms.',next:sw&&sw.value?'If a seat opens, you will be enrolled and '+sw.value+' dropped automatically.':'We will email you when a seat opens.'});}
+        else{res.push({st:'bad',c:it.c,t:'Not registered',d:'Section is full and you chose not to waitlist.',next:'Pick another section or a Plan B.'});keep.push(it);} return;}
+      x.tk++;S.reg.push({c:it.c,s:it.s});res.push({st:'ok',c:it.c,t:'Registered',d:'Section '+it.s+' · '+when(x)+'.',next:'Added to your schedule.'});
+    });
+    S.cart=keep;render();
+    openModal(`<h2 id="mTitle">Registration results</h2><p class="sub">${res.filter(r=>r.st==='ok').length} registered · ${res.filter(r=>r.st==='warn').length} pending or waitlisted · ${res.filter(r=>r.st==='bad').length} not registered</p>${res.map(r=>`<div class="mrow res">${ic(r.st)}<div><div class="h"><span>${r.c}</span></div><div class="${r.st}" style="font-weight:800">${r.t}</div><div>${r.d}</div><div style="color:var(--muted);font-size:14px;margin-top:2px"><b>Next:</b> ${r.next}</div></div></div>`).join('')}<div class="mfoot"><button class="btn pri" id="mDone">Done</button></div>`);
+    $('mDone').onclick=closeModal;
+  };
+}
+document.addEventListener('click',e=>{
+  const t=(e.target.closest?e.target.closest('button'):null);if(!t)return;
+  if(t.dataset.chip){S.chips[t.dataset.chip]=!S.chips[t.dataset.chip];render();}
+  else if(t.dataset.exp){S.open[t.dataset.exp]=!S.open[t.dataset.exp];render();}
+  else if(t.dataset.cart){toggleCart(t.dataset.cart);}
+  else if(t.dataset.uncart){toggleCart(t.dataset.uncart);}
+  else if(t.dataset.cmp){const k=t.dataset.cmp;if(S.cmp.includes(k))S.cmp=S.cmp.filter(x=>x!==k);else{if(S.cmp.length>=3){toast('You can compare up to 3 sections. Remove one first.');return;}S.cmp.push(k);}render();}
+  else if(t.dataset.swap){const [c,s]=t.dataset.swap.split('|');const b=byCode[c].planB[0];S.cart=S.cart.filter(x=>x.c!==c);S.cart.push({c:b,s:bestSec(b).id});toast('Swapped '+c+' for '+b,()=>{S.cart=S.cart.filter(x=>x.c!==b);S.cart.push({c,s});});render();}
+  else if(t.dataset.goto){S.open[t.dataset.goto]=true;S.q='';$('q').value='';S.chips={};render();document.getElementById('c-'+t.dataset.goto.replace(/\W/g,'')).scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(t.dataset.drop){const [c,s]=t.dataset.drop.split('|');const i=S.reg.findIndex(x=>x.c===c);const old=S.reg[i];S.reg.splice(i,1);toast('Dropped '+c,()=>S.reg.splice(i,0,old));render();}
+  else if(t.dataset.leave){const c=t.dataset.leave;const i=S.wl.findIndex(x=>x.c===c);const old=S.wl[i];S.wl.splice(i,1);toast('Left the '+c+' waitlist',()=>S.wl.splice(i,0,old));render();}
+  else if(t.dataset.toast){toast(t.dataset.toast);}
+  else if(t.id==='refresh'){S.fresh=0;tickFresh();toast('Seat counts refreshed');}
+});
+document.addEventListener('mouseover',e=>{const r=(e.target.closest?e.target.closest('[data-prev]'):null);const k=r?r.dataset.prev:null;if(k!==S.preview){S.preview=k;renderCal();}});
+document.addEventListener('focusin',e=>{const r=(e.target.closest?e.target.closest('[data-prev]'):null);if(r&&r.dataset.prev!==S.preview){S.preview=r.dataset.prev;renderCal();}});
+$('q').addEventListener('input',e=>{S.q=e.target.value;renderList();});
+$('sort').addEventListener('change',e=>{S.sort=e.target.value;renderList();});
+$('regAll').onclick=registerAll;
+$('cmpClear').onclick=()=>{S.cmp=[];render();};
+$('cmpClose').onclick=()=>{S.cmp=[];render();};
+$('pWin').onclick=()=>{S.winOpen=!S.winOpen;S.fresh=0;renderBanner();render();};
+$('pNotes').onclick=()=>{const on=document.body.classList.toggle('notes');$('pNotes').setAttribute('aria-pressed',on);};
+$('pReset').onclick=()=>{C.forEach(c=>c.secs.forEach(x=>{if(x._tk==null){x._tk=x.tk;x._wl=x.wl&&x.wl.n;}x.tk=x._tk;if(x.wl)x.wl.n=x._wl;}));S=init();$('q').value='';document.body.classList.remove('notes');$('pNotes').setAttribute('aria-pressed',false);renderBanner();render();toast('Demo reset');};
+C.forEach(c=>c.secs.forEach(x=>{x._tk=x.tk;x._wl=x.wl&&x.wl.n;}));
+setInterval(()=>{S.fresh++;tickFresh();},1000);
+renderBanner();render();
+// screenshot presets: ?state=cart|compare|review|results &notes=1
+(function(){const p=new URLSearchParams(location.search);const st=p.get('state');const q=s=>document.querySelector(s);
+ if(st)document.body.classList.add('noanim');
+ if(st){q('[data-cart="IEOR E4100|001"]').click();S.open['IEOR E4507']=true;render();q('[data-cart="IEOR E4507|001"]').click();q('[data-cart="IEOR E4525|001"]').click();$('toast').hidden=true;}
+ if(st==='compare'){S.open['IEOR E4100']=false;render();q('[data-cmp="IEOR E4100|001"]').click();q('[data-cmp="IEOR E4404|001"]').click();q('[data-cmp="IEOR E4745|002"]').click();}
+ if(st==='cart'){S.preview='IEOR E4745|002';renderCal();}
+ if(st==='review'||st==='results'){S.winOpen=true;renderBanner();render();registerAll();}
+ if(st==='results'){$('mOk').click();}
+ if(p.get('notes')){document.body.classList.add('notes');$('pNotes').setAttribute('aria-pressed',true);}
+ $('toast').hidden=true;})();
+</script>
+</body>
+</html>
